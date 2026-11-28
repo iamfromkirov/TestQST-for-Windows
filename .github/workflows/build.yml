@@ -30,15 +30,18 @@ jobs:
           [IO.File]::WriteAllBytes("cert.pfx", $bytes)
 
       - name: Sign EXE
-        uses: dlemstra/code-sign-action@v2
-        with:
-          certificate: 'cert.pfx'
-          password: '${{ secrets.CERTIFICATE_PASSWORD }}'
-          folder: 'publish'
-          recursive: false
-          files: 'QstQuiz.exe'
-          hash-algorithm: 'sha256'
-          timestamp-url: 'http://timestamp.digicert.com'
+        run: |
+          # Находим последнюю версию signtool.exe в Windows SDK
+          $signtool = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+          
+          if (-not $signtool) { 
+            throw "SignTool.exe не найден в системе" 
+          }
+          
+          Write-Host "Используется: $signtool"
+          
+          # Подписываем файл
+          & $signtool sign /f cert.pfx /p "${{ secrets.CERTIFICATE_PASSWORD }}" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 publish/QstQuiz.exe
 
       - name: Upload signed artifact
         uses: actions/upload-artifact@v4
