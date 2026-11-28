@@ -22,18 +22,19 @@ jobs:
           -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false
           -o publish
 
-      # === НОВОЕ: Декодирование сертификата ===
       - name: Decode certificate
         run: |
           $bytes = [Convert]::FromBase64String("${{ secrets.CERTIFICATE }}")
           [IO.File]::WriteAllBytes("cert.pfx", $bytes)
 
-      # === НОВОЕ: Подпись EXE ===
+      # === НОВОЕ: Находим signtool.exe и добавляем в PATH ===
+      - name: Add SignTool to PATH
+        uses: kamaranl/add-signtool-action@v1
+
       - name: Sign EXE
         run: |
           signtool sign /f cert.pfx /p "${{ secrets.CERTIFICATE_PASSWORD }}" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 publish/QstQuiz.exe
 
-      # === НОВОЕ: Проверка подписи (опционально) ===
       - name: Verify signature
         run: |
           signtool verify /pa publish/QstQuiz.exe
