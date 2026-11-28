@@ -176,7 +176,9 @@ public sealed class HelpDialog : DialogBase
             Left = 16, Top = 260, Width = 520, Height = 160,
             Text = "Файл qst упаковывается вместе с картинками в zip архив и переименовывается в qsz. " +
                    "Картинки только jpg или png либо рядом с файлом qst, либо в папке не ниже одного уровня. " +
-                   "Из qsz обрабатывается только один файл qst."
+                   "Из qsz обрабатывается только один файл qst." +
+                   "   " +
+                   "2026, @t2kirov"
         };
         var close = UI.Btn("Закрыть");
         close.Dock = DockStyle.None; close.Margin = Padding.Empty;
